@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>بصيرة</title>
+  <!-- تنسيق الصفحة -->
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font: 16px Arial, sans-serif;
+      color: #222;
+    }
+
+    .page {
+      display: flex;
+      direction: ltr;
+      max-width: 1150px;
+      margin: auto;
+    }
+
+    .main {
+      width: 74%;
+      padding: 24px;
+    }
+
+    .main, .chat {
+      direction: rtl;
+    }
+
+    .chat {
+      width: 26%;
+      padding: 20px;
+      border-left: 1px solid #ccc;
+      border-right: 1px solid #ccc;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+
+    .logo {
+      text-align: center;
+      color: #307d36;
+      font-size: 30px;
+      font-weight: bold;
+      margin-bottom: 25px;
+    }
+
+    #car {
+      display: flex;
+      gap: 12px;
+    }
+
+    #car div {
+      flex: 1;
+      min-width: 0;
+    }
+
+    #car input, #car select {
+      width: 100%;
+      margin-top: 5px;
+    }
+
+    input, select, textarea, button {
+      font: inherit;
+      padding: 7px;
+      border: 1px solid #bbb;
+      border-radius: 2px;
+    }
+
+    button {
+      cursor: pointer;
+      background: #eee;
+      border-radius: 6px;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .green {
+      background: #307d36;
+      color: white;
+      border-color: #307d36;
+    }
+
+    .upload {
+      margin-top: 18px;
+    }
+
+    #preview {
+      max-width: 100%;
+      max-height: 250px;
+      margin-bottom: 10px;
+      vertical-align: top;
+    }
+
+    #image {
+      border: 0;
+      max-width: 100%;
+    }
+
+    .center {
+      text-align: center;
+      margin: 15px 0;
+    }
+
+    .note {
+      color: #666;
+      font-size: 14px;
+      margin: 10px 0;
+    }
+
+    .section {
+      border-top: 1px solid #ccc;
+      margin-top: 22px;
+      padding-top: 16px;
+    }
+
+    .title {
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+
+    .section .title {
+      text-align: left;
+    }
+
+    .analysis {
+      display: flex;
+      direction: ltr;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    .photo {
+      width: 52%;
+    }
+
+    .photo img {
+      width: 100%;
+      vertical-align: top;
+    }
+
+    .details {
+      direction: rtl;
+      flex: 1;
+    }
+
+    #severity, #damages, #extra, .details button {
+      margin-bottom: 12px;
+    }
+
+    .extra {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .extra button {
+      margin-bottom: 0;
+    }
+
+    #extra input {
+      width: 100%;
+      min-width: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 9px;
+    }
+
+    th {
+      background: #eee;
+    }
+
+    .best {
+      background: #f1f8ef;
+    }
+
+    .part-image {
+      width: 70px;
+      height: 55px;
+      object-fit: contain;
+      vertical-align: middle;
+    }
+
+    .all-title, #results .title {
+      margin-top: 20px;
+    }
+
+    a {
+      color: #245eae;
+    }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    #messages div {
+      margin: 12px 0;
+      padding: 10px;
+      border-radius: 8px;
+      line-height: 1.7;
+      overflow-wrap: break-word;
+      white-space: pre-wrap;
+    }
+
+    #messages .user {
+      background: #e6f3e7;
+      margin-left: 15px;
+    }
+
+    #messages .bot {
+      background: #edf2f8;
+      margin-right: 15px;
+    }
+
+    .chat .title, #results .title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: right;
+    }
+
+    #clearChat {
+      font-size: 12px;
+      padding: 4px 8px;
+    }
+
+    .compose textarea {
+      display: block;
+      width: 100%;
+      min-height: 36px;
+      resize: vertical;
+      margin-bottom: 6px;
+    }
+
+    .compose button {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="main">
+      <div class="logo">بصيرة</div>
+
+      <!-- بيانات السيارة -->
+      <form id="car" onsubmit="return false">
+        <div>
+          الشركة
+          <select id="make" name="make" required onchange="loadModels()">
+            <option value="">اختر الشركة</option>
+            <option value="Toyota">تويوتا</option>
+            <option value="Hyundai">هيونداي</option>
+            <option value="Kia">كيا</option>
+            <option value="Nissan">نيسان</option>
+            <option value="Ford">فورد</option>
+            <option value="GMC">جي إم سي</option>
+          </select>
+        </div>
+        <div>
+          الطراز
+          <select id="model" name="model" required>
+            <option value="">اختر الشركة أول</option>
+          </select>
+        </div>
+        <div>
+          السنة
+          <input name="year" type="number" min="1990" placeholder="2013" required>
+        </div>
+      </form>
+
+      <!-- رفع الصورة ومعاينتها -->
+      <div class="upload">
+        <img id="preview" alt="الصورة المختارة" hidden>
+        <div class="title">ارفع صورة لضرر سيارتك من هنا:</div>
+        <input id="image" type="file" accept="image/*" onchange="previewPhoto()">
+      </div>
+      <div class="center">
+        <button id="analyze" class="green" onclick="analyzePhoto()">تحديد الأضرار</button>
+        <div id="analysisStatus" class="note"></div>
+      </div>
+
+      <!-- صورة التحليل والقطع وشدة الضرر -->
+      <div class="section">
+        <div class="title">نتيجة التحليل</div>
+        <div class="analysis">
+          <div class="photo">
+            <img id="photo" alt="الصورة مع تحديد أماكن الضرر" hidden>
+            <div id="photoNote" class="note">تظهر صورة التحليل هنا.</div>
+          </div>
+          <div class="details">
+            <div id="severity">شدة الضرر: -</div>
+            <div id="damages"></div>
+            <div id="extra"></div>
+            <button onclick="addPart()">+ إضافة قطعة</button>
+            <div>
+              <button id="search" class="green" onclick="searchParts()">بحث عن كل القطع</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- نتائج البحث -->
+      <div class="section">
+        <div class="title">قطع الغيار</div>
+        <button onclick="resetSearch()">مسح البحث</button>
+        <div id="searchStatus" class="note"></div>
+        <div class="title">أفضل نتيجة لكل متجر</div>
+        <table>
+          <thead id="tableHead">
+            <tr>
+              <th>الصورة</th>
+              <th>القطعة</th>
+              <th>المتجر</th>
+              <th>السعر</th>
+              <th>الرابط</th>
+            </tr>
+          </thead>
+          <tbody id="bestResults"></tbody>
+        </table>
+        <div class="title all-title">كل النتائج</div>
+        <div id="results"></div>
+      </div>
+    </div>
+
+    <!-- المحادثة -->
+    <div class="chat">
+      <div class="title">
+        الذكاء الاصطناعي  AI II
+        <button id="clearChat" onclick="newChat()">محادثة جديدة</button>
+      </div>
+      <div id="messages">
+        <div class="bot">أنا مساعدك بالذكاء الاصطناعي. اكتب هنا اسم القطعة وشركة سيارتك وطرازها وسنتها، وأبحث لك عنها.</div>
+      </div>
+      <div id="chatStatus" class="note"></div>
+      <div class="compose">
+        <textarea id="message" rows="2" placeholder="اكتب رسالتك..."></textarea>
+        <button id="send" onclick="sendMessage()">إرسال</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // دوال مساعدة
+    function get(id) {
+      return document.getElementById(id);
+    }
+
+    async function post(url, data) {
+      const response = await fetch(url, { method: 'POST', body: data });
+      if (!response.ok) {
+        throw new Error('صار خطأ، جرب مرة ثانية.');
+      }
+      const result = await response.json();
+      if (result.error) {
+        throw new Error(result.error);
+      }
+      return result;
+    }
+
+    // قائمة الطرازات
+    async function loadModels() {
+      get('model').innerHTML = '<option value="">اختر الطراز</option>';
+      const response = await fetch('/models?make=' + get('make').value);
+      const models = await response.json();
+      for (const name in models) {
+        get('model').innerHTML += '<option value="' + name + '">' + models[name] + '</option>';
+      }
+    }
+
+    // معاينة الصورة وتحليلها
+    function previewPhoto() {
+      const image = get('image').files[0];
+      get('preview').hidden = !image;
+      if (image) {
+        get('preview').src = URL.createObjectURL(image);
+      }
+    }
+
+    async function analyzePhoto() {
+      const image = get('image').files[0];
+      if (!image) {
+        get('analysisStatus').textContent = 'اختر صورة أول.';
+        return;
+      }
+      get('analyze').disabled = true;
+      get('analysisStatus').textContent = 'جاري تحليل الصورة...';
+      get('damages').innerHTML = '';
+      get('severity').textContent = 'شدة الضرر: -';
+      get('photo').hidden = true;
+      get('photoNote').hidden = false;
+      resetSearch();
+
+      const data = new FormData();
+      data.append('image', image);
+      try {
+        const result = await post('/analyze', data);
+        get('severity').textContent = 'شدة الضرر: ' + (result.severity || 'غير محددة');
+        if (!result.success) {
+          throw new Error(
+            (result.message || 'تعذر تحديد الأضرار.') + ' ' + (result.severityMessage || '')
+          );
+        }
+        get('photo').src = result.imageUrl;
+        get('photo').hidden = false;
+        get('photoNote').hidden = true;
+        for (const part of result.damages) {
+          get('damages').innerHTML += '<div><input type="checkbox" checked value="' +
+            part.partName + '">' + part.partName + '</div>';
+        }
+        get('analysisStatus').textContent = result.severityMessage || '';
+      } catch (error) {
+        get('analysisStatus').textContent = error.message;
+      }
+      get('analyze').disabled = false;
+    }
+
+    // إضافة قطعة يدويا
+    function addPart() {
+      const row = document.createElement('div');
+      row.className = 'extra';
+      row.innerHTML =
+        '<input placeholder="اسم القطعة">' +
+        '<button onclick="this.parentElement.remove()">-</button>';
+      get('extra').appendChild(row);
+    }
+
+    // عرض نتائج البحث ومسحها
+    function resetSearch() {
+      get('results').innerHTML = '';
+      get('bestResults').innerHTML = '';
+      get('searchStatus').textContent = '';
+    }
+
+    function toggleTable(button) {
+      const table = button.parentElement.nextElementSibling;
+      table.hidden = !table.hidden;
+      if (table.hidden) {
+        button.textContent = 'إظهار';
+      } else {
+        button.textContent = 'إخفاء';
+      }
+    }
+
+    function showProducts(items, partName) {
+      const group = document.createElement('div');
+      group.innerHTML =
+        '<div class="title"><span></span>' +
+        '<button onclick="toggleTable(this)">إخفاء</button></div>' +
+        '<table><thead>' + get('tableHead').innerHTML +
+        '</thead><tbody></tbody></table>';
+      group.querySelector('span').textContent = partName;
+      get('results').appendChild(group);
+
+      const tableBody = group.querySelector('tbody');
+      for (const item of items) {
+        let price = 'غير محدد';
+        if (item.price && item.price.value) {
+          price = item.price.value + ' ' + (item.price.currency || '').replace('SAR', 'ر.س');
+        }
+        const row = tableBody.insertRow();
+        const imageCell = row.insertCell();
+        if (item.imageUrl) {
+          imageCell.innerHTML = '<img class="part-image" src="' + item.imageUrl + '">';
+        } else {
+          imageCell.textContent = 'لا توجد صورة';
+        }
+        row.insertCell().textContent = item.title;
+        row.insertCell().textContent = item.source;
+        row.insertCell().textContent = price;
+        const linkCell = row.insertCell();
+        if (item.itemUrl) {
+          linkCell.innerHTML = '<a href="' + item.itemUrl + '" target="_blank">عرض</a>';
+        }
+
+        if (item.isBestPick) {
+          row.className = 'best';
+          row.title = item.badge || '';
+          get('bestResults').appendChild(row.cloneNode(true));
+        }
+      }
+    }
+
+    // البحث عن القطع
+    async function searchParts() {
+      if (!get('car').checkValidity()) {
+        get('searchStatus').textContent = 'اختر الشركة والطراز واكتب السنة (من 1990).';
+        return;
+      }
+      const parts = [];
+      for (const input of document.querySelectorAll('#damages input:checked, #extra input')) {
+        const name = input.value.trim();
+        if (name) {
+          parts.push(name);
+        }
+      }
+      if (parts.length == 0) {
+        get('searchStatus').textContent = 'حدد قطعة أو أضف اسم قطعة.';
+        return;
+      }
+
+      resetSearch();
+      get('search').disabled = true;
+      get('searchStatus').textContent = 'جاري البحث...';
+      let notes = '';
+      const data = new FormData(get('car'));
+      for (const part of parts) {
+        data.set('partName', part);
+        try {
+          const result = await post('/search', data);
+          const items = result.items || [];
+          if (items.length > 0) {
+            showProducts(items, part);
+          } else {
+            notes += part + ': ' + (result.message || 'لا توجد نتائج.') + ' ';
+          }
+        } catch (error) {
+          notes += part + ': ' + error.message + ' ';
+        }
+      }
+      get('searchStatus').textContent = notes || 'اكتمل البحث.';
+      get('search').disabled = false;
+    }
+
+    // الشات: نحفظ المحادثة في المتصفح عشان ما تروح لو حدثنا الصفحة
+    let history = [];
+    const welcome = get('messages').innerHTML;
+
+    function showMessage(line) {
+      const div = document.createElement('div');
+      div.textContent = line;
+      div.className = 'bot';
+      if (line.startsWith('المستخدم')) {
+        div.className = 'user';
+      }
+      get('messages').appendChild(div);
+      get('messages').scrollTop = get('messages').scrollHeight;
+    }
+
+    function addToChat(line) {
+      history.push(line);
+      sessionStorage.setItem('chat', JSON.stringify(history));
+      showMessage(line);
+    }
+
+    const savedChat = sessionStorage.getItem('chat');
+    if (savedChat) {
+      history = JSON.parse(savedChat);
+      for (const line of history) {
+        showMessage(line);
+      }
+    }
+
+    function newChat() {
+      history = [];
+      sessionStorage.removeItem('chat');
+      get('messages').innerHTML = welcome;
+    }
+
+    async function sendMessage() {
+      const message = get('message').value.trim();
+      if (!message) {
+        return;
+      }
+
+      resetSearch();
+      addToChat('المستخدم: ' + message);
+      get('message').value = '';
+      get('send').disabled = true;
+      get('chatStatus').textContent = 'جاري الرد...';
+
+      const data = new FormData();
+      for (const line of history) {
+        data.append('history', line);
+      }
+      try {
+        const answer = await post('/chat', data);
+        let reply = answer.reply;
+        const items = answer.result.items;
+        if (items && items.length > 0) {
+          showProducts(items, 'نتائج الشات');
+          reply += ' أضفت النتائج في جدول قطع الغيار.';
+        }
+        addToChat('المساعد: ' + reply);
+        get('chatStatus').textContent = '';
+      } catch (error) {
+        get('chatStatus').textContent = error.message;
+      }
+      get('send').disabled = false;
+    }
+  </script>
+</body>
+</html>
