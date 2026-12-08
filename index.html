@@ -479,11 +479,14 @@
         }
         const row = tableBody.insertRow();
         const imageCell = row.insertCell();
-        if (item.imageUrl) {
-          imageCell.innerHTML = '<img class="part-image" src="' + item.imageUrl + '">';
-        } else {
-          imageCell.textContent = 'لا توجد صورة';
-        }
+       if (item.imageUrl) {
+            imageCell.innerHTML =
+              '<img class="part-image" referrerpolicy="no-referrer" src="' +
+              item.imageUrl +
+              '">';
+          } else {
+            imageCell.textContent = "لا توجد صورة";
+          }
         row.insertCell().textContent = item.title;
         row.insertCell().textContent = item.source;
         row.insertCell().textContent = price;
